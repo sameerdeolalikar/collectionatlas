@@ -12,6 +12,8 @@ Collection filters support every valid collection name, including `all`; “All 
 
 Rejected material edits preserve the current selection as well as the document. After cancelling an invalid edit, bulk actions still apply to the originally selected materials.
 
+Material quantities require an explicit integer from 0 to 10000. Clearing the quantity field rejects the edit; enter `0` to record no units.
+
 ## Run
 
 Python 3.11+ is required; there are no Python runtime dependencies.

@@ -43,6 +43,13 @@ try {
   await page.locator("#dialog-error:not([hidden])").waitFor();
   await ready();
   assert.match(await page.textContent("#dialog-error"), /Quantity must be an integer/);
+  await page.fill("#field-quantity", "");
+  await page.click("#apply");
+  await page.locator("#dialog-error:not([hidden])").waitFor();
+  await ready();
+  assert.match(await page.textContent("#dialog-error"), /Quantity must be an integer/);
+  assert.equal(await page.locator("#editor").evaluate((editor) => editor.open), true);
+  assert.equal(await page.inputValue("#field-quantity"), "");
   await page.keyboard.press("Escape");
   assert.deepEqual(await exported(), beforeRejectedEdit);
   await page.getByRole("button", { name: "Archive selected", exact: true }).click();
@@ -52,6 +59,19 @@ try {
     ...beforeRejectedEdit,
     items: beforeRejectedEdit.items.map((item) =>
       item.id === selectedId ? { ...item, status: "archived" } : item,
+    ),
+  });
+  await page.click("#undo");
+  await ready();
+  assert.deepEqual(await exported(), beforeRejectedEdit);
+  await page.getByRole("button", { name: "Clear selection", exact: true }).click();
+  await page.getByRole("button", { name: "Edit " + editedName, exact: true }).click();
+  await page.fill("#field-quantity", "0");
+  await apply();
+  assert.deepEqual(await exported(), {
+    ...beforeRejectedEdit,
+    items: beforeRejectedEdit.items.map((item) =>
+      item.name === editedName ? { ...item, quantity: 0 } : item,
     ),
   });
   await page.click("#undo");
