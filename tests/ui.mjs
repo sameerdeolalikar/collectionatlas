@@ -29,6 +29,27 @@ async function apply() {
 try {
   await page.goto(process.env.BASE_URL || "http://127.0.0.1:7434");
   await ready();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 1050 });
+    const nextPage = page.getByRole("button", { name: "Next page", exact: true });
+    const previousPage = page.getByRole("button", { name: "Previous page", exact: true });
+    const beforePaging = await exported();
+    await nextPage.focus();
+    await page.keyboard.press("Enter");
+    assert.match(await page.textContent("#workspace"), /Page 2 of 2/);
+    assert.equal(await nextPage.evaluate((button) => button === document.activeElement), true);
+    await page.keyboard.press("Enter");
+    assert.match(await page.textContent("#workspace"), /Page 2 of 2/);
+    assert.equal(await nextPage.evaluate((button) => button === document.activeElement), true);
+    await previousPage.focus();
+    await page.keyboard.press("Enter");
+    assert.match(await page.textContent("#workspace"), /Page 1 of 2/);
+    assert.equal(await previousPage.evaluate((button) => button === document.activeElement), true);
+    await page.keyboard.press("Enter");
+    assert.match(await page.textContent("#workspace"), /Page 1 of 2/);
+    assert.equal(await previousPage.evaluate((button) => button === document.activeElement), true);
+    assert.deepEqual(await exported(), beforePaging);
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   const beforeRejectedEdit = await exported();
   const cards = page.locator(".material");

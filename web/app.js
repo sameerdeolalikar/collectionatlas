@@ -565,12 +565,16 @@ function renderWorkspace() {
       pageNumber = Math.max(0, pageNumber - 1);
       renderWorkspace();
       controls();
+      $("previous-page").focus({ preventScroll: true });
     }),
     next = button("Next page", () => {
       pageNumber = Math.min(total - 1, pageNumber + 1);
       renderWorkspace();
       controls();
+      $("next-page").focus({ preventScroll: true });
     });
+  prev.id = "previous-page";
+  next.id = "next-page";
   nav.append(
     prev,
     node("p", `Page ${pageNumber + 1} of ${total}`, "muted"),
