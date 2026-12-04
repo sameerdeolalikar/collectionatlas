@@ -49,6 +49,21 @@ try {
     assert.match(await page.textContent("#workspace"), /Page 1 of 2/);
     assert.equal(await previousPage.evaluate((button) => button === document.activeElement), true);
     assert.deepEqual(await exported(), beforePaging);
+    const selectVisible = page.getByRole("button", { name: "Select visible page", exact: true });
+    const clearSelection = page.getByRole("button", { name: "Clear selection", exact: true });
+    await selectVisible.focus();
+    await page.keyboard.press("Enter");
+    assert.match(await page.textContent("#selection-count"), /^4 selected/);
+    assert.equal(await selectVisible.evaluate((button) => button === document.activeElement), true);
+    await page.keyboard.press("Tab");
+    assert.equal(await clearSelection.evaluate((button) => button === document.activeElement), true);
+    await page.keyboard.press("Enter");
+    assert.match(await page.textContent("#selection-count"), /^0 selected/);
+    assert.equal(await clearSelection.evaluate((button) => button === document.activeElement), true);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.getByRole("button", { name: "Move selected", exact: true })
+      .evaluate((button) => button === document.activeElement), true);
+    assert.deepEqual(await exported(), beforePaging);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   const beforeRejectedEdit = await exported();

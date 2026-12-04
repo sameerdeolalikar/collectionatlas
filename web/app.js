@@ -463,20 +463,26 @@ function renderWorkspace() {
     "muted",
   );
   selectedCount.id = "selection-count";
+  const selectVisible = button("Select visible page", () => {
+    rows
+      .slice(pageNumber * 4, pageNumber * 4 + 4)
+      .forEach((x) => selected.add(x.id));
+    renderWorkspace();
+    controls();
+    $("select-visible").focus({ preventScroll: true });
+  });
+  selectVisible.id = "select-visible";
+  const clearSelection = button("Clear selection", () => {
+    selected.clear();
+    renderWorkspace();
+    controls();
+    $("clear-selection").focus({ preventScroll: true });
+  });
+  clearSelection.id = "clear-selection";
   actions.append(
     selectedCount,
-    button("Select visible page", () => {
-      rows
-        .slice(pageNumber * 4, pageNumber * 4 + 4)
-        .forEach((x) => selected.add(x.id));
-      renderWorkspace();
-      controls();
-    }),
-    button("Clear selection", () => {
-      selected.clear();
-      renderWorkspace();
-      controls();
-    }),
+    selectVisible,
+    clearSelection,
     button("Move selected", () => {
       if (!selected.size) {
         say("Select materials first.");
